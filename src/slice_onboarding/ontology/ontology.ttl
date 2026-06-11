@@ -1,0 +1,107 @@
+@prefix slaas: <https://example.org/slaas#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+slaas: a owl:Ontology ;
+    rdfs:label "Slice-as-a-Service onboarding ontology" ;
+    rdfs:comment "TMF 633 / GST / 3GPP inspired ontology bridging CFS offers and NST templates." .
+
+#################################################################
+# Layer 1 - Core classes
+#################################################################
+
+slaas:ServiceOffer a owl:Class ; rdfs:label "Service Offer" .
+slaas:ConcreteCFSS a owl:Class ; rdfs:subClassOf slaas:ServiceOffer ;
+    rdfs:label "Concrete Customer Facing Service Specification" .
+
+slaas:ServiceCharacteristic a owl:Class ; rdfs:label "Service Characteristic" .
+slaas:SliceTypeCharacteristic a owl:Class ; rdfs:subClassOf slaas:ServiceCharacteristic .
+slaas:TargetVerticalCharacteristic a owl:Class ; rdfs:subClassOf slaas:ServiceCharacteristic .
+slaas:DeploymentModelCharacteristic a owl:Class ; rdfs:subClassOf slaas:ServiceCharacteristic .
+slaas:IsolationCharacteristic a owl:Class ; rdfs:subClassOf slaas:ServiceCharacteristic .
+slaas:CoverageCharacteristic a owl:Class ; rdfs:subClassOf slaas:ServiceCharacteristic .
+
+slaas:ServiceLevelSpecification a owl:Class ; rdfs:label "Service Level Specification" .
+slaas:ServiceLevelObjective a owl:Class ; rdfs:label "Service Level Objective" .
+slaas:LatencySLO a owl:Class ; rdfs:subClassOf slaas:ServiceLevelObjective .
+slaas:ThroughputSLO a owl:Class ; rdfs:subClassOf slaas:ServiceLevelObjective .
+slaas:AvailabilitySLO a owl:Class ; rdfs:subClassOf slaas:ServiceLevelObjective .
+slaas:ReliabilitySLO a owl:Class ; rdfs:subClassOf slaas:ServiceLevelObjective .
+slaas:JitterSLO a owl:Class ; rdfs:subClassOf slaas:ServiceLevelObjective .
+slaas:UEDensitySLO a owl:Class ; rdfs:subClassOf slaas:ServiceLevelObjective .
+
+slaas:ServiceManagementProfile a owl:Class ; rdfs:label "Service Management Profile" .
+slaas:LifecycleOperation a owl:Class .
+slaas:ManagementInterface a owl:Class .
+slaas:RequiredArtifact a owl:Class .
+
+slaas:NetworkSliceTemplate a owl:Class ; rdfs:label "Network Slice Template" .
+slaas:ServiceProfile a owl:Class .
+slaas:SliceProfile a owl:Class .
+slaas:SubnetSliceProfile a owl:Class .
+slaas:RANSubnetSliceProfile a owl:Class ; rdfs:subClassOf slaas:SubnetSliceProfile .
+slaas:CNSubnetSliceProfile a owl:Class ; rdfs:subClassOf slaas:SubnetSliceProfile .
+slaas:TransportSubnetSliceProfile a owl:Class ; rdfs:subClassOf slaas:SubnetSliceProfile .
+
+slaas:Evidence a owl:Class .
+slaas:ValidationRecord a owl:Class .
+slaas:SourceRecord a owl:Class .
+
+#################################################################
+# Layer 2 - Object & datatype properties
+#################################################################
+
+slaas:hasServiceCharacteristic a owl:ObjectProperty ;
+    rdfs:domain slaas:ConcreteCFSS ; rdfs:range slaas:ServiceCharacteristic .
+slaas:hasServiceLevelSpecification a owl:ObjectProperty ;
+    rdfs:domain slaas:ConcreteCFSS ; rdfs:range slaas:ServiceLevelSpecification .
+slaas:hasSLO a owl:ObjectProperty ;
+    rdfs:domain slaas:ServiceLevelSpecification ; rdfs:range slaas:ServiceLevelObjective .
+slaas:mappedToCandidateNST a owl:ObjectProperty ;
+    rdfs:domain slaas:ConcreteCFSS ; rdfs:range slaas:NetworkSliceTemplate .
+slaas:hasServiceProfile a owl:ObjectProperty ;
+    rdfs:domain slaas:NetworkSliceTemplate ; rdfs:range slaas:ServiceProfile .
+slaas:hasSliceProfile a owl:ObjectProperty ;
+    rdfs:domain slaas:NetworkSliceTemplate ; rdfs:range slaas:SliceProfile .
+slaas:decomposedInto a owl:ObjectProperty ;
+    rdfs:domain slaas:NetworkSliceTemplate ; rdfs:range slaas:SubnetSliceProfile .
+slaas:supportedByEvidence a owl:ObjectProperty ; rdfs:range slaas:Evidence .
+slaas:hasValidationRecord a owl:ObjectProperty ; rdfs:range slaas:ValidationRecord .
+slaas:fromSource a owl:ObjectProperty ; rdfs:range slaas:SourceRecord .
+
+slaas:hasValue a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:quantitativeValue a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+slaas:unit a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:valueStatus a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:inferenceStrength a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:validationStatus a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:matchScore a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+slaas:snippet a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:nstId a owl:DatatypeProperty ; rdfs:range xsd:string .
+slaas:sNssai a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+#################################################################
+# Layer 3 - Controlled vocabularies (SKOS concept schemes)
+#################################################################
+
+slaas:SliceTypeScheme a skos:ConceptScheme .
+slaas:eMBB a skos:Concept ; skos:inScheme slaas:SliceTypeScheme .
+slaas:URLLC a skos:Concept ; skos:inScheme slaas:SliceTypeScheme .
+slaas:MIoT a skos:Concept ; skos:inScheme slaas:SliceTypeScheme .
+slaas:V2X a skos:Concept ; skos:inScheme slaas:SliceTypeScheme .
+slaas:HMTC a skos:Concept ; skos:inScheme slaas:SliceTypeScheme .
+slaas:OperatorSpecific a skos:Concept ; skos:inScheme slaas:SliceTypeScheme .
+
+slaas:IsolationLevelScheme a skos:ConceptScheme .
+slaas:SHARED a skos:Concept ; skos:inScheme slaas:IsolationLevelScheme .
+slaas:PARTIAL a skos:Concept ; skos:inScheme slaas:IsolationLevelScheme .
+slaas:DEDICATED a skos:Concept ; skos:inScheme slaas:IsolationLevelScheme .
+slaas:FULL a skos:Concept ; skos:inScheme slaas:IsolationLevelScheme .
+
+slaas:ValueStatusScheme a skos:ConceptScheme .
+slaas:Explicit a skos:Concept ; skos:inScheme slaas:ValueStatusScheme .
+slaas:Inferred a skos:Concept ; skos:inScheme slaas:ValueStatusScheme .
+slaas:NotSpecified a skos:Concept ; skos:inScheme slaas:ValueStatusScheme .

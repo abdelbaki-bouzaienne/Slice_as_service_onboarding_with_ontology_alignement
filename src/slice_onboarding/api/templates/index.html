@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slice-as-a-Service Onboarding</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #131a2e; --panel2: #1b2541; --text: #e6ecff;
+      --muted: #93a0c4; --accent: #5b8cff; --good: #3ddc97; --warn: #ffcf5c;
+      --bad: #ff6b6b; --chip: #25305a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #18244a 0%, var(--bg) 60%); color: var(--text); }
+    header { padding: 28px 32px; border-bottom: 1px solid #22305c; }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .wrap { display: grid; grid-template-columns: 420px 1fr; gap: 24px; padding: 24px 32px; align-items: start; }
+    .card { background: var(--panel); border: 1px solid #22305c; border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    textarea, input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid #2c3b6e;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; resize: vertical; }
+    textarea { min-height: 130px; }
+    label { display:block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
+    button { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 11px 16px;
+      font-weight: 600; cursor: pointer; font-size: 14px; }
+    button:hover { filter: brightness(1.08); }
+    .samples { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .sample { text-align:left; background: var(--chip); color: var(--text); border:1px solid #2c3b6e; padding: 8px 10px; font-weight: 500; }
+    .empty { color: var(--muted); padding: 40px; text-align: center; border: 1px dashed #2c3b6e; border-radius: 14px; }
+    .pill { display:inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill.good { background: rgba(61,220,151,.15); color: var(--good); }
+    .pill.bad { background: rgba(255,107,107,.15); color: var(--bad); }
+    .pill.warn { background: rgba(255,207,92,.15); color: var(--warn); }
+    .pill.muted { background: var(--chip); color: var(--muted); }
+    .row { display:flex; gap: 8px; flex-wrap: wrap; align-items:center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #22305c; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre { background: #0a0f20; border:1px solid #22305c; border-radius: 10px; padding: 12px; overflow:auto;
+      font-size: 12px; color: #c8d4ff; max-height: 320px; }
+    .grid2 { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 10px; margin-top: 8px; }
+    .metric { background: var(--panel2); border:1px solid #2c3b6e; border-radius: 10px; padding: 10px; }
+    .metric .n { font-size: 20px; font-weight: 700; }
+    .metric .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .ev { color: var(--muted); font-size: 12px; }
+    details summary { cursor: pointer; color: var(--accent); margin-top: 10px; }
+    .stack { display:flex; flex-direction: column; gap: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Slice-as-a-Service Onboarding &mdash; Ontology Alignment</h1>
+    <p>Paste a client offer description. The agent pipeline extracts evidence-grounded CFS fields, aligns them to the ontology, matches NST templates, validates with SHACL and onboards.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="stack">
+      <div class="card">
+        <h2>CFS source</h2>
+        <label>Offer title</label>
+        <input id="title" type="text" value="Private 5G for Manufacturing" />
+        <label>Source description</label>
+        <textarea id="text">We offer an ultra-low latency private 5G slice for Industry 4.0 with guaranteed bandwidth and secure isolation. The service targets factory automation and mission-critical robotics.</textarea>
+        <div style="margin-top:14px"><button id="run">Run onboarding pipeline</button></div>
+        <div class="samples" id="samples"></div>
+      </div>
+      <div class="card">
+        <h2>NST catalog</h2>
+        <div id="nst" class="ev">loading…</div>
+      </div>
+    </div>
+
+    <div id="output">
+      <div class="empty">Run the pipeline to see extraction, ontology alignment, NST matching, SHACL validation and the generated TTL.</div>
+    </div>
+  </div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+async function loadSamples() {
+  const r = await fetch('/api/samples'); const data = await r.json();
+  const box = $('#samples');
+  data.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sample'; b.textContent = '↳ ' + s.title;
+    b.onclick = () => { $('#title').value = s.title; $('#text').value = s.text; };
+    box.appendChild(b);
+  });
+}
+
+async function loadNst() {
+  const r = await fetch('/api/nst'); const data = await r.json();
+  $('#nst').innerHTML = '<table><tr><th>ID</th><th>Name</th><th>Type</th><th>S-NSSAI</th><th>Iso</th></tr>' +
+    data.map(n => `<tr><td>${n.nst_id}</td><td>${n.name}</td><td>${n.slice_type}</td><td>${n.s_nssai}</td><td>${n.isolation}</td></tr>`).join('') +
+    '</table>';
+}
+
+function pill(ok, goodTxt, badTxt) {
+  return ok ? `<span class="pill good">${goodTxt}</span>` : `<span class="pill bad">${badTxt}</span>`;
+}
+function statusPill(st) {
+  const cls = st === 'Explicit' ? 'good' : (st === 'Inferred' ? 'warn' : 'muted');
+  return `<span class="pill ${cls}">${st}</span>`;
+}
+
+function renderResult(d) {
+  const sc = d.source_class;
+  let html = `<div class="card"><h2>Source classification</h2>
+    <div class="row"><span class="pill muted">${sc.category}</span>
+    <span class="ev">confidence ${sc.confidence} — ${sc.rationale}</span></div></div>`;
+
+  d.results.forEach(r => {
+    const slos = r.slos.map(s => `<tr><td>${s.kind}</td><td>${s.value ?? ''}</td>
+      <td>${s.is_quantitative ? (s.quantitative_value + (s.unit||'')) : 'qualitative'}</td>
+      <td>${statusPill(s.status)}</td></tr>`).join('');
+    const nsts = r.candidate_nst.map(m => `<tr><td>${m.nst_id}</td><td>${m.score}</td>
+      <td class="ev">${m.rationale.join('; ')}</td></tr>`).join('') || '<tr><td colspan=3 class="ev">no match</td></tr>';
+    const warns = r.review_warnings.map(w => `<div class="ev">⚠ ${w}</div>`).join('');
+
+    html += `<div class="card" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">${r.cfs_id} — ${r.offer_name}</h2>
+        <div class="row">
+          ${pill(r.shacl_conforms,'SHACL ✓','SHACL ✗')}
+          ${pill(r.onboarded,'onboarded','not onboarded')}
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        ${r.target_vertical ? `<span class="pill muted">vertical: ${r.target_vertical.value} ${statusPill(r.target_vertical.status)}</span>`:''}
+        ${r.slice_type ? `<span class="pill muted">slice: ${r.slice_type.value} ${statusPill(r.slice_type.status)}</span>`:''}
+        ${r.isolation ? `<span class="pill muted">isolation: ${r.isolation.value} ${statusPill(r.isolation.status)}</span>`:''}
+      </div>
+
+      <h2 style="margin-top:16px">Service Level Objectives</h2>
+      <table><tr><th>SLO</th><th>Value</th><th>Quant.</th><th>Status</th></tr>${slos || '<tr><td colspan=4 class="ev">none</td></tr>'}</table>
+
+      <h2 style="margin-top:16px">Candidate NST (ontology-mediated match)</h2>
+      <table><tr><th>NST</th><th>Score</th><th>Rationale</th></tr>${nsts}</table>
+
+      ${warns ? `<h2 style="margin-top:16px">Human-review warnings</h2>${warns}`:''}
+
+      <div class="grid2">
+        <div class="metric"><div class="n">${r.metrics.explicit}</div><div class="l">explicit</div></div>
+        <div class="metric"><div class="n">${r.metrics.inferred}</div><div class="l">inferred</div></div>
+        <div class="metric"><div class="n">${r.metrics.grounded_ratio}</div><div class="l">grounded</div></div>
+        <div class="metric"><div class="n">${r.metrics.hallucination_count}</div><div class="l">hallucinations</div></div>
+      </div>
+
+      <details><summary>Generated TTL (deterministic)</summary><pre>${r.ttl.replace(/</g,'&lt;')}</pre></details>
+    </div>`;
+  });
+  $('#output').innerHTML = html;
+}
+
+$('#run').onclick = async () => {
+  $('#run').textContent = 'Running…'; $('#run').disabled = true;
+  try {
+    const r = await fetch('/api/onboard', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ title: $('#title').value, text: $('#text').value })
+    });
+    renderResult(await r.json());
+  } catch (e) {
+    $('#output').innerHTML = `<div class="empty">Error: ${e}</div>`;
+  } finally {
+    $('#run').textContent = 'Run onboarding pipeline'; $('#run').disabled = false;
+  }
+};
+
+loadSamples(); loadNst();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+@prefix slaas: <https://example.org/slaas#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Layer 5 - SHACL constraints
+# A ConcreteCFSS MUST have a label, a source, at least one SLS, and a
+# validation status. Every extracted field MUST carry a value status.
+
+slaas:ConcreteCFSSShape a sh:NodeShape ;
+    sh:targetClass slaas:ConcreteCFSS ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "ConcreteCFSS must have a label." ;
+    ] ;
+    sh:property [
+        sh:path slaas:fromSource ;
+        sh:minCount 1 ;
+        sh:message "ConcreteCFSS must reference a source." ;
+    ] ;
+    sh:property [
+        sh:path slaas:hasServiceLevelSpecification ;
+        sh:minCount 1 ;
+        sh:message "ConcreteCFSS must have at least one ServiceLevelSpecification." ;
+    ] ;
+    sh:property [
+        sh:path slaas:validationStatus ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ConcreteCFSS must have a validation status." ;
+    ] .
+
+# Every SLO must declare a value status, and quantitative SLOs must carry a
+# unit and supporting evidence (no invented numbers without provenance).
+slaas:ServiceLevelObjectiveShape a sh:NodeShape ;
+    sh:targetClass slaas:ServiceLevelObjective ;
+    sh:property [
+        sh:path slaas:valueStatus ;
+        sh:minCount 1 ;
+        sh:in ( "Explicit" "Inferred" "NotSpecified" ) ;
+        sh:message "SLO must have a value status in {Explicit, Inferred, NotSpecified}." ;
+    ] ;
+    sh:property [
+        sh:path slaas:quantitativeValue ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+    ] .
+
+slaas:QuantitativeSLOShape a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX slaas: <https://example.org/slaas#>
+            SELECT ?this WHERE { ?this slaas:quantitativeValue ?v . }
+        """ ;
+    ] ;
+    sh:property [
+        sh:path slaas:unit ;
+        sh:minCount 1 ;
+        sh:message "Quantitative SLO must declare a unit." ;
+    ] ;
+    sh:property [
+        sh:path slaas:supportedByEvidence ;
+        sh:minCount 1 ;
+        sh:message "Quantitative SLO must be supported by evidence." ;
+    ] .
+
+# An NST exposed in RDF must have an id and an S-NSSAI.
+slaas:NetworkSliceTemplateShape a sh:NodeShape ;
+    sh:targetClass slaas:NetworkSliceTemplate ;
+    sh:property [
+        sh:path slaas:nstId ;
+        sh:minCount 1 ;
+        sh:message "NST must have an nstId." ;
+    ] ;
+    sh:property [
+        sh:path slaas:sNssai ;
+        sh:minCount 1 ;
+        sh:message "NST must have an S-NSSAI." ;
+    ] .

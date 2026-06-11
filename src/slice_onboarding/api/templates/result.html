@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Onboarding result</title>
+</head>
+<body style="font-family: system-ui; max-width: 900px; margin: 40px auto;">
+  <h1>Onboarding result</h1>
+  <p>Source class: <b>{{ data.source_class.category }}</b> ({{ data.source_class.confidence }})</p>
+  {% for r in data.results %}
+    <h2>{{ r.cfs_id }} — {{ r.offer_name }}</h2>
+    <ul>
+      <li>SHACL conforms: <b>{{ r.shacl_conforms }}</b></li>
+      <li>Onboarded: <b>{{ r.onboarded }}</b></li>
+      <li>Candidate NST: {{ r.candidate_nst | map(attribute='nst_id') | join(', ') }}</li>
+    </ul>
+    <pre style="background:#f4f4f8; padding:12px; overflow:auto;">{{ r.ttl }}</pre>
+  {% endfor %}
+  <p><a href="/">&larr; back</a></p>
+</body>
+</html>
