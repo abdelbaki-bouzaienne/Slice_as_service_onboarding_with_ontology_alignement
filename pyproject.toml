@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "slice-onboarding"
 version = "0.1.0"
-description = "Slice-as-a-Service onboarding with ontology alignment: NST/CFS catalogs, evidence-grounded agent pipeline, hybrid RAG and deterministic TTL/RDF generation."
+description = "Ontology-Aligned Slice-as-a-Service Onboarding for intelligent 5G/6G network Slicing Catalogs: NST/CFS catalogs, evidence-grounded agent pipeline, hybrid RAG and deterministic TTL/RDF generation."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Slice-as-a-Service Onboarding" }]
+authors = [{ name = "Ontology-Aligned Slice-as-a-Service Onboarding" }]
 dependencies = [
     "pydantic>=2.6",
     "fastapi>=0.110",

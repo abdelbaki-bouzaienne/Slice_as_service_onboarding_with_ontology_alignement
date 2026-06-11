@@ -14,7 +14,10 @@ from slice_onboarding.pipeline import OnboardingPipeline
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 
-app = FastAPI(title="Slice-as-a-Service Onboarding", version="0.1.0")
+app = FastAPI(
+    title="Ontology-Aligned Slice-as-a-Service Onboarding for intelligent 5G/6G network Slicing Catalogs",
+    version="0.1.0",
+)
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 # A single long-lived pipeline (NST catalog + RAG index built once).

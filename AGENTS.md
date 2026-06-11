@@ -1,4 +1,6 @@
-# Slice_as_service_onboarding_with_ontology_alignement
+# Ontology-Aligned Slice-as-a-Service Onboarding for intelligent 5G/6G network Slicing Catalogs
+
+> Repository: `Slice_as_service_onboarding_with_ontology_alignement`
 
 A methodology + reference implementation for onboarding **"Slice as a Service"**
 offers by aligning a client-facing **CFS** catalog to a technical **NST** catalog
