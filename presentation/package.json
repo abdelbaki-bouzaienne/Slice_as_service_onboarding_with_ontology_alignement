@@ -1,0 +1,12 @@
+{
+  "name": "slaas-v3-deck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Génération déterministe de la présentation d'avancement NF-MUST / SLaaS V3 (pptxgenjs)",
+  "scripts": {
+    "build": "node generate_slaas_v3_deck.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}
