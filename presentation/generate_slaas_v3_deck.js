@@ -45,6 +45,9 @@ const FOOTER_LABEL = "NF-MUST · SLaaS V3 — Avancement projet";
 /* État des phases (utilisé par le fil d'Ariane des slides de détail) */
 const PHASE_STATE = ["done", "done", "done", "done", "progress", "progress", "progress"];
 
+/* Toutes les slides, dans l'ordre de création (pour les notes du présentateur) */
+const ALL_SLIDES = [];
+
 function baseSlide(bg) {
   const s = pres.addSlide();
   const dark = bg === NAVY;
@@ -53,6 +56,7 @@ function baseSlide(bg) {
     x: 12.75, y: 7.13, w: 0.45, h: 0.3,
     fontFace: FONT_BODY, fontSize: 9, color: dark ? NAVY_MUTED : GREY, align: "right",
   };
+  ALL_SLIDES.push(s);
   return s;
 }
 
@@ -985,6 +989,161 @@ phaseSlide(
     x: 0.7, y: 7.1, w: 11.6, h: 0.3, fontFace: FONT_BODY, fontSize: 10, color: "6C86A3",
   });
 }
+
+/* =========================================================
+   NOTES DU PRÉSENTATEUR (speech, une entrée par slide)
+   ========================================================= */
+const SPEAKER_NOTES = [
+  // 1 — Titre
+  `Bonjour à tous, et merci d'être présents.
+Cette présentation fait le bilan d'avancement du projet NF-MUST SLaaS V3 — notre lab Slice-as-a-Service France 5G.
+En une phrase : nous sommes partis d'un catalogue de services 5G côté client, et nous avons construit la chaîne complète jusqu'à l'exécution — OSM, Kubernetes, et un binding cloud AWS pour le POC.
+Le périmètre du jour : les phases 0 à 3 sont livrées et démontrables ; les phases 4 à 6 sont lancées.
+Tout ce que je vais montrer est tracé dans le rapport de référence, RAPPORT-AVANCEMENT-SLaaS-V3.md. Comptez environ 25 minutes de présentation, puis un temps de questions.`,
+
+  // 2 — Sommaire
+  `Voici le parcours en cinq temps.
+D'abord le contexte et la problématique : pourquoi ce projet, et pourquoi le vrai sujet n'était pas technique mais opérationnel.
+Ensuite l'architecture cible et la démarche méthodologique que nous avons suivie.
+Troisième partie, la plus dense : l'avancement phase par phase — les phases 0 à 3 livrées, les extensions réalisées autour, et ce que couvrent les phases 4 à 6.
+Quatrième temps : les résultats démontrés, avec preuves — catalogue publié, commandes exécutées, deux scénarios validés de bout en bout.
+Et nous terminerons en toute transparence par les limites connues du lab et les prochaines étapes.`,
+
+  // 3 — Contexte
+  `Commençons par le contexte.
+L'objectif du projet est simple à énoncer : quand un client commande un service du catalogue dans OpenSlice — un CFS —, ce service doit être placé, alloué sur une capacité déjà provisionnée, puis réalisé via OSM vers Kubernetes. Pour le POC, nous avons ajouté un binding cloud AWS.
+Mais l'enjeu n'est pas de démarrer un Core 5G — ça, on sait faire. L'enjeu est de démontrer un modèle opérateur crédible, avec trois rôles bien séparés : le catalogue définit ce qui est vendable ; l'inventaire définit ce qui existe déjà ; et la commande alloue et attache — elle ne crée jamais de ressource à la volée.
+C'est le principe directeur du projet, que vous verrez revenir tout au long de la présentation : « allocate-not-create ». Une commande n'invente pas une antenne ou un Core ; elle consomme de la capacité pré-provisionnée.`,
+
+  // 4 — Problématique
+  `Pourquoi ce principe ? Parce que le vrai problème n'était pas technique, mais opérationnel.
+La phase 1 avait déjà prouvé le chemin catalogue → config_file OSM → Core OAI opérationnel. OSM et Kubernetes ne sont pas le facteur limitant.
+Ce qui manquait, c'est le modèle opérateur. Cinq anti-patterns identifiés : une commande égale un Core plus un MySQL — coûteux, lent, non multi-tenant. Gold ou Basic égale nouveau noyau — c'est une confusion entre profil de QoS et isolation physique. Des domaines pilotés au cas par cas, sans inventaire de capacité. Un catalogue hors marketplace, donc pas de parcours client TMF641 de bout en bout. Et un rebuild à chaque commande, donc des démos non rejouables.
+Retenez surtout la nuance en bas de slide, elle structure tout le projet : le tier commercial — Gold, Basic — est un profil de slice, pas un motif automatique de nouveau Core. Un Core dédié se justifie par l'isolation métier, pas par le prix de l'abonnement.`,
+
+  // 5 — Architecture cible
+  `Voici l'architecture cible, à lire de haut en bas — de l'intention utilisateur jusqu'à l'assurance SLA.
+En haut, l'utilisateur exprime un besoin en langage naturel. La couche Intent et la couche Business Capability — hors OpenSlice, sur Qdrant et un graphe — traduiront ce besoin vers un CFS. Ce sont les phases 4 et 5, en orange : en cours.
+Au centre, le cœur catalogue, en bleu-vert : le CFS conforme TMF633, réalisé par cinq RFS — RAN, Transport, Core, Edge, Cloud. C'est la phase 2, livrée.
+En dessous, le NST Catalog aligné 3GPP TS 28.541 et la politique de placement — shared_pool, dedicated_cn ou hybrid. C'est la phase 3, démontrable en lab.
+Enfin l'exécution : OSM avec des descripteurs génériques paramétrés, puis Helm vers Kubernetes, avec le binding AWS pour le POC. Et en bas, la boucle d'assurance — phase 6, en cours.
+La légende est simple : bleu-vert égale fait et démontré, orange égale en cours, gris égale hors périmètre catalogue.`,
+
+  // 6 — Principes de travail
+  `Six principes ont guidé le travail — je les passe rapidement, ils expliquent beaucoup de choix.
+Un : séparation des responsabilités. OpenSlice porte le métier ; OSM reste un exécutable générique ; aucune métadonnée métier dans les descripteurs.
+Deux : décider avant d'automatiser. C'est tout le sens de la phase 0.
+Trois : valider sur peu de CFS, puis généraliser — deux pilotes d'abord, trente CFS ensuite.
+Quatre : allocate-not-create, dont on vient de parler.
+Cinq : une démo est une preuve, pas un one-shot — d'où le travail d'idempotence pour pouvoir tout rejouer.
+Et six : honnêteté sur les limites. L'Edge est simulé par des namespaces, AWS est un binding SSM et pas de l'EKS — nous le disons clairement, et nous y reviendrons en fin de présentation.`,
+
+  // 7 — Avancement par phase
+  `Voici la vue d'ensemble de l'avancement.
+Les quatre premières lignes sont vertes : phase 0, les décisions bloquantes, validée le 22 juillet. Phase 1, la chaîne catalogue vers OSM, validée. Phase 2, l'import OpenSlice en TMF633, validée. Phase 3, le placement runtime, démontrable en lab.
+Les trois suivantes sont lancées : la couche Capability et Intent, les agents IA de découverte, et la gouvernance avec l'assurance SLA.
+Chaque phase livrée a son document de référence — PHASE0 à PHASE3 — que vous pouvez consulter.
+Une précision de nommage pour éviter toute confusion : il existe un document PHASE4-sketch qui décrit le slice-instance runtime du lab. Ce n'est pas la phase 4 « Capability/Intent » de l'architecture cible — c'est un chantier runtime intermédiaire.`,
+
+  // 8 — Phase 0
+  `Entrons dans le détail, phase par phase. La phase 0, ce sont les décisions — validée le 22 juillet.
+Avant d'écrire la moindre ligne d'automatisation, nous avons figé quatre décisions bloquantes : le choix des CFS pilotes — industrie et IoT ; l'option B pour le modèle de domaines, avec des domaines obligatoires et optionnels ; l'extension SST/SD documentée ; et la formalisation des trois modes de placement — shared_pool, dedicated_cn, hybrid.
+Pourquoi c'était bloquant ? Parce que sans cette étape, l'automatisation aurait figé des hypothèses fausses — typiquement « Gold égale nouveau Core ». Corriger une hypothèse dans un document coûte une réunion ; la corriger dans une chaîne automatisée coûte des semaines.`,
+
+  // 9 — Phase 1
+  `La phase 1, c'est la preuve OSM générique.
+Nous avons démontré la chaîne : un catalogue enrichi génère des paramètres OSM — le config_file — et instancie un Core. Les NSD et VNFD restent totalement génériques : aucune métadonnée métier dans les descripteurs, tout passe par le paramétrage. C'est validé sur les CFS pilotes.
+Une limitation consciente à signaler : en phase 1, le lab utilisait souvent le mode dedicated_cn pour isoler les preuves — c'était volontaire, mais ce n'est pas un modèle à généraliser tel quel. C'est précisément ce que la phase 3 corrige avec le moteur de placement.`,
+
+  // 10 — Phase 2
+  `La phase 2, c'est l'entrée dans OpenSlice.
+Nous avons importé la marketplace « France 5G Slices » via l'API TMF633 : trente CFS et cent cinquante RFS, avec les relations isRealizedBy remappées sur les UUID réels de l'instance.
+Chaque service porte ses ServiceCharacteristics : deploymentPattern, placementMode, mandatoryDomains, recommendedNst, et ainsi de suite.
+Ce que ça change, c'est fondamental : OpenSlice devient la face client du système. Et ces caractéristiques ne sont pas décoratives — le connecteur runtime les lit pour piloter l'exécution. Le catalogue est la source de vérité.`,
+
+  // 11 — Phase 3
+  `La phase 3, c'est la décision d'architecture clé du projet : le placement.
+Le moteur placement_engine, couplé à order_slice, décide pour chaque commande où elle s'exécute. Concrètement : une commande IoT Basic part en shared_pool — pas de deuxième MySQL, pas de nouveau Core. Une commande AI Gold part en dedicated_cn — un Core isolé, justifié par le besoin métier.
+Chaque commande génère automatiquement ses fichiers de paramètres et son fichier de décision — le .decision.json — donc chaque choix de placement est explicite et auditable.
+Le résultat à retenir : le tier commercial ne détermine plus, à lui seul, la création d'un nouveau Core. Le placement est devenu une décision tracée.`,
+
+  // 12 — Extensions
+  `Autour de la phase 3, huit chantiers d'extension ont fermé le gap entre l'architecture papier et une démo marketplace multi-domaine.
+Je les résume : l'inventaire synchronisé — dix-huit gateways déclinées sur les domaines RAN, Edge, Transport et Cloud ; l'alignement GPU, qui ré-ancre une commande AI sur la gateway de Saclay ; le déploiement MEC dans le namespace edge alloué ; le binding cloud AWS en STS plus SSM, toujours en allocate-not-create ; le slice-instance runtime sur le pool partagé ; le connecteur UI avec le poller TMF641 qui marque les commandes COMPLETED ; l'idempotence généralisée ; et le ledger de capacité avec sa CLI de libération.
+Chaque ligne a sa preuve concrète dans la colonne de droite — fichiers, statuts READY, ou démos datées du 3 août.`,
+
+  // 13 — Phases 4 à 6
+  `Que reste-t-il à construire ? Trois phases.
+La phase 4, c'est la couche Capability et Intent : peupler une quinzaine de capacités métier, les relier aux CFS existants et aux NST recommandés, charger les phrases d'intent dans Qdrant et construire le graphe Intent vers Capability vers CFS.
+La phase 5 branche les agents IA de découverte sur ce graphe : l'utilisateur exprime un besoin en langage naturel, le système découvre et compose le service.
+La phase 6 ferme deux boucles : la gouvernance du catalogue côté OpenSlice — sur le modèle déjà en place pour le NST Catalog, avec versioning SemVer et revue à deux architectes — et la boucle d'assurance NSSI vers MDAS vers BSS pour les SLA Gold et Premium.`,
+
+  // 14 — Chiffres clés
+  `Quelques chiffres pour fixer les ordres de grandeur.
+Trente CFS commandables. Cent cinquante RFS — cinq domaines pour chacun des trente services. Six régions françaises couvertes. Dix-huit gateways de capacité pré-provisionnée.
+La marketplace « France 5G Slices » est organisée par verticaux métier : industrie, IoT, santé, XR, V2X, sécurité.
+Un point d'honnêteté sur la ligne du bas : l'import live validé le 23 juillet portait sur deux CFS et dix RFS — les pilotes. L'extension aux trente CFS complets passe par le même pipeline, c'est une question d'exécution, pas de conception.`,
+
+  // 15 — Placement
+  `Voici les deux branches de placement, côte à côte — c'est la slide la plus importante pour comprendre la valeur du moteur.
+À gauche, shared_pool : la commande IoT Basic. Aucun nouveau Core, aucun nouveau MySQL. Elle réutilise le pool 5gcore existant et attache une slice logique OSM. Et elle est idempotente : une deuxième commande identique réutilise l'existant. Validé en UI et en CLI le 3 août.
+À droite, dedicated_cn : la commande Edge AI Gold. Là, un Core dédié se justifie — isolation métier. Le pattern est complet : core plus edge plus cloud, avec alignement sur la gateway GPU de Saclay. Également idempotent, également validé le 3 août.
+Deux besoins différents, deux placements différents, un seul moteur de décision.`,
+
+  // 16 — Inventaire & idempotence
+  `Cette slide répond à la question « est-ce robuste ? ».
+Le tableau montre le comportement de chaque domaine quand la capacité existe déjà : le Core dédié saute le ns-create ; le MEC ne détruit-recrée pas ; le cloud AWS rafraîchit le paramètre SSM et signale qu'il réutilise le binding existant ; le slice-instance IoT saute purge, onboarding et création ; et le ledger de capacité ne double-compte pas.
+Autrement dit : on peut rejouer n'importe quelle démo sans casser l'état du lab.
+À droite, l'inventaire : dix-huit gateways synchronisées depuis le catalogue, déclinées en pools RAN, sites Edge, segments Transport et backends Cloud.
+Avec la transparence habituelle : l'Edge est simulé par des namespaces sur un cluster unique, pas dix-huit VIM distincts.`,
+
+  // 17 — Indicateurs
+  `Une lecture synthétique de la maturité par domaine.
+Les six premiers domaines — architecture, catalogue, placement, inventaire, connecteur, et le POC cloud AWS — sont entre 70 et 90 pour cent : c'est le socle, il est mature.
+Les deux derniers — Intent/Capability et assurance/gouvernance — sont à 15 et 10 pour cent : ce sont les phases 4 à 6, qui démarrent.
+Ces pourcentages sont une auto-évaluation d'équipe, pas une mesure contractuelle — mais ils disent l'essentiel : le socle est posé, et la prochaine étape de valeur est l'intelligence du catalogue.`,
+
+  // 18 — Preuves : catalogue
+  `Passons aux preuves. Première preuve : le catalogue est réellement importé et publié dans OpenSlice.
+Carte A : l'import TMF633. Les trente CFS et cent cinquante RFS sont générés puis importés via l'API ServiceSpecification, avec les relations isRealizedBy remappées sur les UUID réels. Les objets sont conformes au modèle TMF633.
+Carte B : la structuration marketplace. Le catalogue est organisé par verticaux métier, et les ServiceCharacteristics — deploymentPattern, placementMode, mandatoryDomains, recommendedNst — sont visibles côté client et consommées par le connecteur runtime.
+Les emplacements de capture d'écran seront remplacés par les vues réelles de l'instance OpenSlice du lab.`,
+
+  // 19 — Preuves : exécution
+  `Deuxième preuve : toute commande du catalogue peut être exécutée, par API ou par l'interface.
+Deux chemins d'entrée : l'API TMF641 ServiceOrder pour les commandes automatisées, et la marketplace OpenSlice pour une commande manuelle en UI.
+Les deux convergent vers le même moteur : le poller détecte la commande, la passe à order_slice, qui résout le placement, exécute, et marque la commande COMPLETED dans OpenSlice.
+À droite, l'action OSM concrète : décision de placement plus profil NST, traduits en ns-create ou en attachement de slice.
+Un chemin d'exécution unique, quel que soit le canal d'entrée — c'est ce qui garantit la cohérence.`,
+
+  // 20 — Scénarios A & B
+  `Et la preuve de bout en bout : deux scénarios complets, validés le 3 août.
+Scénario A — Edge AI Inference en Gold : placement dedicated_cn, pattern core plus edge plus cloud, cinq domaines mobilisés, validé en UI via le poller et en script en mode live, avec idempotence sur Core, MEC et Cloud.
+Scénario B — Massive IoT en Basic : placement shared_pool, core-only avec déploiement de slice, sur le pool partagé, commande COMPLETED en UI et deux passages CLI en réutilisation.
+Point important pour vous : tout est rejouable. Le tutoriel de démo propose trois parcours — quinze minutes en dry-run, trente-cinq minutes en live, cinquante minutes avec l'UI et le poller pour un comité complet. Vous pouvez donc voir tourner tout ce que je viens de dire.`,
+
+  // 21 — Limites
+  `Avant la conclusion, les limites connues — nous préférons les annoncer plutôt que les laisser découvrir.
+L'Edge est simulé : des namespaces sur un cluster unique. Le cloud AWS est une preuve de binding STS/SSM, pas un déploiement applicatif EKS. L'injection Day-2 du S-NSSAI dans le Core partagé n'est pas entièrement automatisée. Le ledger de capacité est clé par CFS et tier — l'évolution naturelle est de passer à l'identifiant de ServiceOrder. Le placement hybrid est formalisé dans les règles mais pas encore déployé comme mode principal. Et les phases 4 à 6 restent à construire.
+Aucune de ces limites n'est structurelle : ce sont des étapes de la roadmap, pas des impasses.`,
+
+  // 22 — Prochaines étapes
+  `D'où les prochaines étapes, en deux horizons.
+Court terme, le durcissement du lab : ledger de capacité par identifiant de ServiceOrder, automatisation du Day-2 S-NSSAI sur le pool partagé, et sécurisation des credentials AWS — plus d'export en clair.
+Moyen terme, la roadmap architecture : la phase 4 — Capability et Intent sur Qdrant et le graphe —, la phase 5 — les agents IA de découverte —, la phase 6 — gouvernance du catalogue et boucle d'assurance NSSI vers MDAS vers BSS —, et le mode hybrid en runtime, avec UPF et Edge dédiés sur un contrôle partagé.
+Le critère de succès de la prochaine échéance : une intention en langage naturel qui aboutit à une commande placée et exécutée.`,
+
+  // 23 — Conclusion
+  `En synthèse : le lab SLaaS V3 a franchi le seuil « architecture démontrable ».
+La problématique opérateur est clarifiée — le tier n'est pas l'isolation. La chaîne complète — CFS, OpenSlice, placement, inventaire, OSM — est prouvée. Les deux branches de placement sont validées, en UI comme en script. Et l'idempotence est démontrée sur tous les domaines.
+La suite logique : monter les couches d'intelligence — Intent, Capability, Agents — et fermer la boucle d'assurance SLA.
+Merci de votre attention. Je prends vos questions — et si vous souhaitez voir la démo tourner, le tutoriel pas à pas permet de la rejouer en quinze minutes.`,
+];
+
+if (SPEAKER_NOTES.length !== ALL_SLIDES.length) {
+  throw new Error(`Notes présentateur : ${SPEAKER_NOTES.length} notes pour ${ALL_SLIDES.length} slides`);
+}
+SPEAKER_NOTES.forEach((note, i) => ALL_SLIDES[i].addNotes(note));
 
 const OUT_DIR = process.env.OUT_DIR || path.join(__dirname, "dist");
 fs.mkdirSync(OUT_DIR, { recursive: true });
