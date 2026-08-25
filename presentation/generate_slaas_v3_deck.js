@@ -593,7 +593,154 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 14 — Chiffres clés
+   SLIDE 14 — Phase 4 en détail : construire la « carte »
+   ========================================================= */
+{
+  const s = baseSlide(WHITE);
+  sectionTag(s, "Feuille de route — détail des phases");
+  s.addText("4", { x: 10.6, y: 0.35, w: 2.4, h: 2.2, fontFace: FONT_HEAD, fontSize: 130, bold: true, color: "EEF3F7", align: "right" });
+  title(s, "Phase 4 — Construire la « carte » : Intent + Capability", { w: 9.1, fontSize: 25 });
+  pill(s, 9.75, 0.8, 3.15, 0.42, "🔄 En cours", AMBER, 11.5);
+  phaseBreadcrumb(s, 4, 1.62);
+
+  s.addText("Pas encore d'IA à ce stade : la phase 4 construit la base de connaissances que les agents exploiteront en phase 5.", {
+    x: 0.6, y: 2.02, w: 12.1, h: 0.35, fontFace: FONT_BODY, fontSize: 12.5, italic: true, color: GREY,
+  });
+
+  const py = 2.5, pH = 2.9, pW = 3.6;
+  const px = [0.6, 4.85, 9.1];
+
+  // Panneau 1 — couche Intent (Qdrant)
+  s.addShape(pres.ShapeType.roundRect, { x: px[0], y: py, w: pW, h: pH, rectRadius: 0.07, fill: { color: ICE }, line: { type: "none" } });
+  s.addText("1 · COUCHE INTENT", { x: px[0] + 0.2, y: py + 0.14, w: pW - 0.4, h: 0.3, fontFace: FONT_BODY, fontSize: 11.5, bold: true, color: TEAL, charSpacing: 1 });
+  s.addText("phrases clients, vectorisées + règles", { x: px[0] + 0.2, y: py + 0.42, w: pW - 0.4, h: 0.26, fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: GREY });
+  ["« connecter 10 000 capteurs… »", "« inférence IA en bordure… »"].forEach((t, i) => {
+    const cy = py + 0.76 + i * 0.42;
+    s.addShape(pres.ShapeType.roundRect, { x: px[0] + 0.25, y: cy, w: pW - 0.5, h: 0.34, rectRadius: 0.17, fill: { color: WHITE }, line: { color: "C7D6E3", width: 1 } });
+    s.addText(t, { x: px[0] + 0.25, y: cy, w: pW - 0.5, h: 0.34, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: DARK });
+  });
+  s.addText("↓  vectorisation", { x: px[0] + 0.2, y: py + 1.66, w: pW - 0.4, h: 0.26, align: "center", fontFace: FONT_BODY, fontSize: 9.5, color: GREY });
+  s.addShape(pres.ShapeType.can, { x: px[0] + 0.95, y: py + 1.98, w: pW - 1.9, h: 0.78, fill: { color: DEEPBLUE }, line: { type: "none" } });
+  s.addText("Qdrant\nindex vectoriel", { x: px[0] + 0.6, y: py + 2.08, w: pW - 1.2, h: 0.68, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 9.5, bold: true, color: WHITE });
+
+  // Flèche MAPS_TO
+  s.addText("→", { x: 4.2, y: py + 1.1, w: 0.65, h: 0.5, align: "center", fontFace: FONT_BODY, fontSize: 24, bold: true, color: DEEPBLUE });
+  s.addText("MAPS_TO", { x: 4.02, y: py + 1.58, w: 1.0, h: 0.25, align: "center", fontFace: FONT_BODY, fontSize: 8.5, italic: true, color: DEEPBLUE });
+
+  // Panneau 2 — couche Capability (graphe)
+  s.addShape(pres.ShapeType.roundRect, { x: px[1], y: py, w: pW, h: pH, rectRadius: 0.07, fill: { color: ICE }, line: { type: "none" } });
+  s.addText("2 · COUCHE CAPABILITY", { x: px[1] + 0.2, y: py + 0.14, w: pW - 0.4, h: 0.3, fontFace: FONT_BODY, fontSize: 11.5, bold: true, color: TEAL, charSpacing: 1 });
+  s.addText("graphe Neo4j / Fuseki", { x: px[1] + 0.2, y: py + 0.42, w: pW - 0.4, h: 0.26, fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: GREY });
+  const gx = px[1] + pW / 2, gy = py + 1.6;
+  const sats = [
+    [-1.3, -0.55, "IoT"], [1.3, -0.55, "Edge AI"], [-1.3, 0.45, "V2X"], [1.3, 0.45, "XR"],
+  ];
+  sats.forEach(([dx, dy]) => {
+    s.addShape(pres.ShapeType.line, {
+      x: Math.min(gx, gx + dx), y: Math.min(gy, gy + dy),
+      w: Math.abs(dx), h: Math.abs(dy), flipH: dx * dy < 0,
+      line: { color: TEAL, width: 1 },
+    });
+  });
+  s.addShape(pres.ShapeType.ellipse, { x: gx - 0.75, y: gy - 0.3, w: 1.5, h: 0.6, fill: { color: TEAL }, line: { type: "none" } });
+  s.addText("Capacité\nmétier", { x: gx - 0.75, y: gy - 0.3, w: 1.5, h: 0.6, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 9.5, bold: true, color: WHITE });
+  sats.forEach(([dx, dy, lbl]) => {
+    s.addShape(pres.ShapeType.roundRect, { x: gx + dx - 0.4, y: gy + dy - 0.15, w: 0.8, h: 0.3, rectRadius: 0.15, fill: { color: WHITE }, line: { color: TEAL, width: 1 } });
+    s.addText(lbl, { x: gx + dx - 0.4, y: gy + dy - 0.15, w: 0.8, h: 0.3, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 8.5, bold: true, color: TEAL });
+  });
+  s.addText("≈ 15 capacités métier à peupler et relier", { x: px[1] + 0.2, y: py + 2.5, w: pW - 0.4, h: 0.3, align: "center", fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: GREY });
+
+  // Flèche REALIZED_BY
+  s.addText("→", { x: 8.45, y: py + 1.1, w: 0.65, h: 0.5, align: "center", fontFace: FONT_BODY, fontSize: 24, bold: true, color: DEEPBLUE });
+  s.addText("REALIZED_BY", { x: 8.14, y: py + 1.58, w: 1.28, h: 0.25, align: "center", fontFace: FONT_BODY, fontSize: 8.5, italic: true, color: DEEPBLUE });
+
+  // Panneau 3 — catalogue existant (livré)
+  s.addShape(pres.ShapeType.roundRect, { x: px[2], y: py, w: pW, h: pH, rectRadius: 0.07, fill: { color: "DCEEF4" }, line: { color: TEAL, width: 1 } });
+  s.addText("3 · CATALOGUE — LIVRÉ ✅", { x: px[2] + 0.2, y: py + 0.14, w: pW - 0.4, h: 0.3, fontFace: FONT_BODY, fontSize: 11.5, bold: true, color: GREEN, charSpacing: 1 });
+  s.addText("OpenSlice TMF633 (phases 2–3)", { x: px[2] + 0.2, y: py + 0.42, w: pW - 0.4, h: 0.26, fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: GREY });
+  s.addShape(pres.ShapeType.roundRect, { x: px[2] + 0.25, y: py + 0.82, w: pW - 0.5, h: 0.62, rectRadius: 0.05, fill: { color: WHITE }, line: { color: "C7D6E3", width: 1 } });
+  s.addText([
+    { text: "CFS ×30\n", options: { bold: true, color: DEEPBLUE, breakLine: true } },
+    { text: "services commandables", options: { color: GREY, fontSize: 9 } },
+  ], { x: px[2] + 0.25, y: py + 0.82, w: pW - 0.5, h: 0.62, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 11 });
+  s.addText("↓  recommendedNst", { x: px[2] + 0.2, y: py + 1.5, w: pW - 0.4, h: 0.26, align: "center", fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: DEEPBLUE });
+  s.addShape(pres.ShapeType.roundRect, { x: px[2] + 0.25, y: py + 1.84, w: pW - 0.5, h: 0.62, rectRadius: 0.05, fill: { color: WHITE }, line: { color: "C7D6E3", width: 1 } });
+  s.addText([
+    { text: "NST recommandé\n", options: { bold: true, color: DEEPBLUE, breakLine: true } },
+    { text: "3GPP TS 28.541 (ServiceProfile)", options: { color: GREY, fontSize: 9 } },
+  ], { x: px[2] + 0.25, y: py + 1.84, w: pW - 0.5, h: 0.62, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 11 });
+
+  s.addShape(pres.ShapeType.roundRect, { x: 0.6, y: 5.58, w: 12.1, h: 1.1, rectRadius: 0.06, fill: { color: DEEPBLUE }, line: { type: "none" } });
+  s.addText([
+    { text: "Livrable :  ", options: { bold: true, color: MINT } },
+    { text: "une carte complète Intent → Capability → CFS → NST — statique et interrogeable, sans agent. C'est le socle indispensable de la phase 5.", options: { color: WHITE } },
+  ], { x: 0.9, y: 5.58, w: 11.5, h: 1.1, fontFace: FONT_BODY, fontSize: 13, valign: "middle", italic: true });
+
+  footer(s);
+}
+
+/* =========================================================
+   SLIDE 15 — Phase 5 en détail : le « guide » (agents IA)
+   ========================================================= */
+{
+  const s = baseSlide(WHITE);
+  sectionTag(s, "Feuille de route — détail des phases");
+  s.addText("5", { x: 10.6, y: 0.35, w: 2.4, h: 2.2, fontFace: FONT_HEAD, fontSize: 130, bold: true, color: "EEF3F7", align: "right" });
+  title(s, "Phase 5 — Le « guide » : agents IA de découverte", { w: 9.1, fontSize: 25 });
+  pill(s, 9.75, 0.8, 3.15, 0.42, "🔄 En cours", AMBER, 11.5);
+  phaseBreadcrumb(s, 5, 1.62);
+
+  // Entrée : demande client en langage naturel → pipeline multi-agent
+  const y1 = 2.1, rowH1 = 0.8;
+  s.addShape(pres.ShapeType.roundRect, { x: 0.6, y: y1, w: 6.7, h: rowH1, rectRadius: 0.12, fill: { color: ICE }, line: { color: "C7D6E3", width: 1 } });
+  s.addText([
+    { text: "CLIENT — langage naturel\n", options: { bold: true, color: TEAL, fontSize: 9.5, charSpacing: 1, breakLine: true } },
+    { text: "« Je veux connecter 10 000 capteurs sur mes sites industriels en région lyonnaise. »", options: { italic: true, color: DARK, fontSize: 11.5 } },
+  ], { x: 0.85, y: y1, w: 6.2, h: rowH1, fontFace: FONT_BODY, valign: "middle" });
+  s.addText("›", { x: 7.35, y: y1 + 0.1, w: 0.5, h: 0.6, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 22, bold: true, color: GREY });
+  s.addShape(pres.ShapeType.roundRect, { x: 7.9, y: y1, w: 4.8, h: rowH1, rectRadius: 0.08, fill: { color: DEEPBLUE }, line: { type: "none" } });
+  s.addText([
+    { text: "Pipeline multi-agent SLaaS\n", options: { bold: true, color: WHITE, fontSize: 12.5, breakLine: true } },
+    { text: "raisonne uniquement sur la carte de la phase 4", options: { italic: true, color: NAVY_TEXT, fontSize: 9.5 } },
+  ], { x: 8.15, y: y1, w: 4.3, h: rowH1, fontFace: FONT_BODY, valign: "middle" });
+
+  // Trois étapes de raisonnement
+  const y2 = 3.2, rowH2 = 1.45, stepW = 3.6;
+  const steps = [
+    ["①  Recherche vectorielle", "La phrase est vectorisée ; Qdrant renvoie les intents les plus proches — ici de la télémétrie massive.", 0.6],
+    ["②  Traversée du graphe", "MAPS_TO remonte à la capacité métier ; REALIZED_BY descend vers les CFS candidats.", 4.85],
+    ["③  Découverte & composition", "Proposition : CFS-FR-IOT-001 · Basic + NST recommandé (plusieurs CFS si besoin composite).", 9.1],
+  ];
+  steps.forEach(([head, body, x]) => {
+    s.addShape(pres.ShapeType.roundRect, { x, y: y2, w: stepW, h: rowH2, rectRadius: 0.07, fill: { color: ICE }, line: { type: "none" } });
+    s.addText(head, { x: x + 0.2, y: y2 + 0.12, w: stepW - 0.4, h: 0.35, fontFace: FONT_BODY, fontSize: 12.5, bold: true, color: DEEPBLUE });
+    s.addText(body, { x: x + 0.2, y: y2 + 0.5, w: stepW - 0.4, h: rowH2 - 0.6, fontFace: FONT_BODY, fontSize: 10.5, color: DARK, valign: "top" });
+  });
+  s.addText("→", { x: 4.2, y: y2 + 0.48, w: 0.65, h: 0.5, align: "center", fontFace: FONT_BODY, fontSize: 24, bold: true, color: DEEPBLUE });
+  s.addText("→", { x: 8.45, y: y2 + 0.48, w: 0.65, h: 0.5, align: "center", fontFace: FONT_BODY, fontSize: 24, bold: true, color: DEEPBLUE });
+
+  s.addText("↓", { x: 6.5, y: y2 + rowH2 + 0.02, w: 0.35, h: 0.32, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 16, bold: true, color: GREY });
+
+  // Sortie : la commande entre dans la chaîne déjà livrée
+  const y3 = 5.05, rowH3 = 0.72;
+  s.addShape(pres.ShapeType.roundRect, { x: 0.6, y: y3, w: 12.1, h: rowH3, rectRadius: 0.07, fill: { color: "DCEEF4" }, line: { color: TEAL, width: 1 } });
+  s.addText([
+    { text: "④  Validation client  →  ", options: { bold: true, color: DEEPBLUE } },
+    { text: "ServiceOrder TMF641  →  placement (shared_pool / dedicated_cn)  →  OSM  →  Kubernetes", options: { color: DARK } },
+  ], { x: 0.9, y: y3, w: 9.2, h: rowH3, fontFace: FONT_BODY, fontSize: 12, valign: "middle" });
+  pill(s, 10.35, y3 + 0.17, 2.1, 0.38, "déjà livré ✅", GREEN, 10.5);
+
+  s.addShape(pres.ShapeType.roundRect, { x: 0.6, y: 6.0, w: 12.1, h: 0.9, rectRadius: 0.06, fill: { color: DEEPBLUE }, line: { type: "none" } });
+  s.addText([
+    { text: "Garde-fou :  ", options: { bold: true, color: MINT } },
+    { text: "les agents ne peuvent proposer que des CFS réels du catalogue — la carte de la phase 4 les contraint, pas de service halluciné.", options: { color: WHITE } },
+  ], { x: 0.9, y: 6.0, w: 11.5, h: 0.9, fontFace: FONT_BODY, fontSize: 12.5, valign: "middle", italic: true });
+
+  footer(s);
+}
+
+/* =========================================================
+   SLIDE 16 — Chiffres clés
    ========================================================= */
 {
   const s = baseSlide(NAVY);
@@ -629,7 +776,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 15 — Placement : la décision d'architecture clé
+   SLIDE 17 — Placement : la décision d'architecture clé
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -672,7 +819,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 16 — Inventaire & idempotence
+   SLIDE 18 — Inventaire & idempotence
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -712,7 +859,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 17 — Indicateurs d'avancement (chart)
+   SLIDE 19 — Indicateurs d'avancement (chart)
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -752,7 +899,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 18 — Preuves : catalogue importé et publié
+   SLIDE 20 — Preuves : catalogue importé et publié
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -792,7 +939,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 19 — Preuves : exécution des commandes
+   SLIDE 21 — Preuves : exécution des commandes
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -845,7 +992,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 20 — Scénarios validés A & B
+   SLIDE 22 — Scénarios validés A & B
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -892,7 +1039,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 21 — Limites connues
+   SLIDE 23 — Limites connues
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -924,7 +1071,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 22 — Prochaines étapes / roadmap
+   SLIDE 24 — Prochaines étapes / roadmap
    ========================================================= */
 {
   const s = baseSlide(NAVY);
@@ -954,7 +1101,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 23 — Conclusion / Merci
+   SLIDE 25 — Conclusion / Merci
    ========================================================= */
 {
   const s = baseSlide(NAVY);
@@ -1076,64 +1223,82 @@ Chaque ligne a sa preuve concrète dans la colonne de droite — fichiers, statu
   `Que reste-t-il à construire ? Trois phases.
 La phase 4, c'est la couche Capability et Intent : peupler une quinzaine de capacités métier, les relier aux CFS existants et aux NST recommandés, charger les phrases d'intent dans Qdrant et construire le graphe Intent vers Capability vers CFS.
 La phase 5 branche les agents IA de découverte sur ce graphe : l'utilisateur exprime un besoin en langage naturel, le système découvre et compose le service.
-La phase 6 ferme deux boucles : la gouvernance du catalogue côté OpenSlice — sur le modèle déjà en place pour le NST Catalog, avec versioning SemVer et revue à deux architectes — et la boucle d'assurance NSSI vers MDAS vers BSS pour les SLA Gold et Premium.`,
+La phase 6 ferme deux boucles : la gouvernance du catalogue côté OpenSlice — sur le modèle déjà en place pour le NST Catalog, avec versioning SemVer et revue à deux architectes — et la boucle d'assurance NSSI vers MDAS vers BSS pour les SLA Gold et Premium.
+Les deux diapositives suivantes détaillent les phases 4 et 5, avec un exemple concret.`,
 
-  // 14 — Chiffres clés
+  // 14 — Phase 4 en détail
+  `Voici la phase 4 en détail. Retenez une image : la phase 4 construit une carte. Il n'y a pas encore d'intelligence artificielle ici — uniquement la base de connaissances sur laquelle les agents de la phase 5 raisonneront.
+Deux chantiers, plus un existant. À gauche, la couche Intent : un même besoin s'exprime de mille façons — « connecter dix mille capteurs », « inférence IA en bordure ». Ces phrases d'exemple sont vectorisées et chargées dans Qdrant, une base vectorielle : une phrase jamais vue retrouve quand même l'intent le plus proche, par similarité sémantique. Des règles complètent le vectoriel.
+Au centre, la couche Capability : une quinzaine de capacités métier — ce que le client cherche à accomplir, exprimé dans son vocabulaire — stockées dans un graphe Neo4j ou Fuseki. Chaque intent pointe vers sa capacité : c'est la relation MAPS_TO.
+À droite, rien à construire : c'est le catalogue déjà livré. Chaque capacité est reliée par REALIZED_BY aux CFS existants, et chaque CFS porte son NST recommandé. Ces couches vivent hors OpenSlice — les normes TMF ne modélisent pas les intentions.
+Le livrable de la phase 4, c'est cette carte complète Intent vers Capability vers CFS vers NST : statique, interrogeable, mais que personne ne parcourt encore automatiquement. C'est le socle de la phase 5.`,
+
+  // 15 — Phase 5 en détail
+  `Et la phase 5, c'est le guide qui parcourt cette carte : le pipeline multi-agent, déjà prévu dans l'architecture SLaaS.
+Suivons l'exemple à l'écran. Un client écrit : « je veux connecter dix mille capteurs sur mes sites industriels en région lyonnaise ». Remarquez : aucun terme du catalogue dans cette phrase.
+Étape un : la phrase est vectorisée, et Qdrant renvoie les intents les plus proches — ici, de la télémétrie massive.
+Étape deux : les agents traversent le graphe — MAPS_TO remonte à la capacité métier, REALIZED_BY descend vers les CFS candidats.
+Étape trois : la découverte — le système propose CFS-FR-IOT-001 en Basic, avec son NST recommandé. Et si le besoin couvre plusieurs capacités, il compose plusieurs services.
+Étape quatre : le client valide, et la commande entre dans la chaîne déjà démontrée — TMF641, placement, OSM, Kubernetes. C'est tout l'intérêt d'avoir construit le bas de l'architecture d'abord : la proposition aboutit à une exécution réelle.
+Un garde-fou essentiel : les agents raisonnent uniquement sur la carte de la phase 4. Ils ne peuvent proposer que des services réels du catalogue — pas de service halluciné.
+Au final, la phase 5 change le point d'entrée du système : d'un humain qui parcourt trente services, on passe à une intention en langage naturel.`,
+
+  // 16 — Chiffres clés
   `Quelques chiffres pour fixer les ordres de grandeur.
 Trente CFS commandables. Cent cinquante RFS — cinq domaines pour chacun des trente services. Six régions françaises couvertes. Dix-huit gateways de capacité pré-provisionnée.
 La marketplace « France 5G Slices » est organisée par verticaux métier : industrie, IoT, santé, XR, V2X, sécurité.
 Un point d'honnêteté sur la ligne du bas : l'import live validé le 23 juillet portait sur deux CFS et dix RFS — les pilotes. L'extension aux trente CFS complets passe par le même pipeline, c'est une question d'exécution, pas de conception.`,
 
-  // 15 — Placement
+  // 17 — Placement
   `Voici les deux branches de placement, côte à côte — c'est la slide la plus importante pour comprendre la valeur du moteur.
 À gauche, shared_pool : la commande IoT Basic. Aucun nouveau Core, aucun nouveau MySQL. Elle réutilise le pool 5gcore existant et attache une slice logique OSM. Et elle est idempotente : une deuxième commande identique réutilise l'existant. Validé en UI et en CLI le 3 août.
 À droite, dedicated_cn : la commande Edge AI Gold. Là, un Core dédié se justifie — isolation métier. Le pattern est complet : core plus edge plus cloud, avec alignement sur la gateway GPU de Saclay. Également idempotent, également validé le 3 août.
 Deux besoins différents, deux placements différents, un seul moteur de décision.`,
 
-  // 16 — Inventaire & idempotence
+  // 18 — Inventaire & idempotence
   `Cette slide répond à la question « est-ce robuste ? ».
 Le tableau montre le comportement de chaque domaine quand la capacité existe déjà : le Core dédié saute le ns-create ; le MEC ne détruit-recrée pas ; le cloud AWS rafraîchit le paramètre SSM et signale qu'il réutilise le binding existant ; le slice-instance IoT saute purge, onboarding et création ; et le ledger de capacité ne double-compte pas.
 Autrement dit : on peut rejouer n'importe quelle démo sans casser l'état du lab.
 À droite, l'inventaire : dix-huit gateways synchronisées depuis le catalogue, déclinées en pools RAN, sites Edge, segments Transport et backends Cloud.
 Avec la transparence habituelle : l'Edge est simulé par des namespaces sur un cluster unique, pas dix-huit VIM distincts.`,
 
-  // 17 — Indicateurs
+  // 19 — Indicateurs
   `Une lecture synthétique de la maturité par domaine.
 Les six premiers domaines — architecture, catalogue, placement, inventaire, connecteur, et le POC cloud AWS — sont entre 70 et 90 pour cent : c'est le socle, il est mature.
 Les deux derniers — Intent/Capability et assurance/gouvernance — sont à 15 et 10 pour cent : ce sont les phases 4 à 6, qui démarrent.
 Ces pourcentages sont une auto-évaluation d'équipe, pas une mesure contractuelle — mais ils disent l'essentiel : le socle est posé, et la prochaine étape de valeur est l'intelligence du catalogue.`,
 
-  // 18 — Preuves : catalogue
+  // 20 — Preuves : catalogue
   `Passons aux preuves. Première preuve : le catalogue est réellement importé et publié dans OpenSlice.
 Carte A : l'import TMF633. Les trente CFS et cent cinquante RFS sont générés puis importés via l'API ServiceSpecification, avec les relations isRealizedBy remappées sur les UUID réels. Les objets sont conformes au modèle TMF633.
 Carte B : la structuration marketplace. Le catalogue est organisé par verticaux métier, et les ServiceCharacteristics — deploymentPattern, placementMode, mandatoryDomains, recommendedNst — sont visibles côté client et consommées par le connecteur runtime.
 Les emplacements de capture d'écran seront remplacés par les vues réelles de l'instance OpenSlice du lab.`,
 
-  // 19 — Preuves : exécution
+  // 21 — Preuves : exécution
   `Deuxième preuve : toute commande du catalogue peut être exécutée, par API ou par l'interface.
 Deux chemins d'entrée : l'API TMF641 ServiceOrder pour les commandes automatisées, et la marketplace OpenSlice pour une commande manuelle en UI.
 Les deux convergent vers le même moteur : le poller détecte la commande, la passe à order_slice, qui résout le placement, exécute, et marque la commande COMPLETED dans OpenSlice.
 À droite, l'action OSM concrète : décision de placement plus profil NST, traduits en ns-create ou en attachement de slice.
 Un chemin d'exécution unique, quel que soit le canal d'entrée — c'est ce qui garantit la cohérence.`,
 
-  // 20 — Scénarios A & B
+  // 22 — Scénarios A & B
   `Et la preuve de bout en bout : deux scénarios complets, validés le 3 août.
 Scénario A — Edge AI Inference en Gold : placement dedicated_cn, pattern core plus edge plus cloud, cinq domaines mobilisés, validé en UI via le poller et en script en mode live, avec idempotence sur Core, MEC et Cloud.
 Scénario B — Massive IoT en Basic : placement shared_pool, core-only avec déploiement de slice, sur le pool partagé, commande COMPLETED en UI et deux passages CLI en réutilisation.
 Point important pour vous : tout est rejouable. Le tutoriel de démo propose trois parcours — quinze minutes en dry-run, trente-cinq minutes en live, cinquante minutes avec l'UI et le poller pour un comité complet. Vous pouvez donc voir tourner tout ce que je viens de dire.`,
 
-  // 21 — Limites
+  // 23 — Limites
   `Avant la conclusion, les limites connues — nous préférons les annoncer plutôt que les laisser découvrir.
 L'Edge est simulé : des namespaces sur un cluster unique. Le cloud AWS est une preuve de binding STS/SSM, pas un déploiement applicatif EKS. L'injection Day-2 du S-NSSAI dans le Core partagé n'est pas entièrement automatisée. Le ledger de capacité est clé par CFS et tier — l'évolution naturelle est de passer à l'identifiant de ServiceOrder. Le placement hybrid est formalisé dans les règles mais pas encore déployé comme mode principal. Et les phases 4 à 6 restent à construire.
 Aucune de ces limites n'est structurelle : ce sont des étapes de la roadmap, pas des impasses.`,
 
-  // 22 — Prochaines étapes
+  // 24 — Prochaines étapes
   `D'où les prochaines étapes, en deux horizons.
 Court terme, le durcissement du lab : ledger de capacité par identifiant de ServiceOrder, automatisation du Day-2 S-NSSAI sur le pool partagé, et sécurisation des credentials AWS — plus d'export en clair.
 Moyen terme, la roadmap architecture : la phase 4 — Capability et Intent sur Qdrant et le graphe —, la phase 5 — les agents IA de découverte —, la phase 6 — gouvernance du catalogue et boucle d'assurance NSSI vers MDAS vers BSS —, et le mode hybrid en runtime, avec UPF et Edge dédiés sur un contrôle partagé.
 Le critère de succès de la prochaine échéance : une intention en langage naturel qui aboutit à une commande placée et exécutée.`,
 
-  // 23 — Conclusion
+  // 25 — Conclusion
   `En synthèse : le lab SLaaS V3 a franchi le seuil « architecture démontrable ».
 La problématique opérateur est clarifiée — le tier n'est pas l'isolation. La chaîne complète — CFS, OpenSlice, placement, inventaire, OSM — est prouvée. Les deux branches de placement sont validées, en UI comme en script. Et l'idempotence est démontrée sur tous les domaines.
 La suite logique : monter les couches d'intelligence — Intent, Capability, Agents — et fermer la boucle d'assurance SLA.
