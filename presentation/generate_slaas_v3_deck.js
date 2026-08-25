@@ -740,7 +740,84 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 16 — Chiffres clés
+   SLIDE 16 — Phase 6 en détail : gouvernance & assurance
+   ========================================================= */
+{
+  const s = baseSlide(WHITE);
+  sectionTag(s, "Feuille de route — détail des phases");
+  s.addText("6", { x: 10.6, y: 0.35, w: 2.4, h: 2.2, fontFace: FONT_HEAD, fontSize: 130, bold: true, color: "EEF3F7", align: "right" });
+  title(s, "Phase 6 — Gouvernance & assurance SLA", { w: 9.1, fontSize: 25 });
+  pill(s, 9.75, 0.8, 3.15, 0.42, "🔄 En cours", AMBER, 11.5);
+  phaseBreadcrumb(s, 6, 1.62);
+
+  s.addText("Deux boucles à fermer pour passer d'un lab démontrable à un service exploitable — l'une sur le catalogue, l'autre sur la qualité de service.", {
+    x: 0.6, y: 2.02, w: 12.1, h: 0.35, fontFace: FONT_BODY, fontSize: 12.5, italic: true, color: GREY,
+  });
+
+  const py = 2.45, pH = 3.05, colW = 5.85;
+
+  // Boucle 1 — gouvernance du catalogue (pipeline linéaire)
+  s.addShape(pres.ShapeType.roundRect, { x: 0.6, y: py, w: colW, h: pH, rectRadius: 0.07, fill: { color: ICE }, line: { type: "none" } });
+  s.addText("BOUCLE 1 · GOUVERNANCE DU CATALOGUE", { x: 0.85, y: py + 0.14, w: colW - 0.5, h: 0.3, fontFace: FONT_BODY, fontSize: 11.5, bold: true, color: TEAL, charSpacing: 1 });
+  s.addText("reproduire côté OpenSlice le modèle déjà en place pour le NST Catalog ✅", { x: 0.85, y: py + 0.42, w: colW - 0.5, h: 0.26, fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: GREY });
+  const govSteps = [
+    "①  Proposition d'évolution — commit / merge request Git",
+    "②  Revue à 2 architectes",
+    "③  Versioning SemVer — ex. catalogue v1.2.0",
+    "④  Publication OpenSlice + audit Git complet",
+  ];
+  govSteps.forEach((t, i) => {
+    const by = py + 0.78 + i * 0.58;
+    s.addShape(pres.ShapeType.roundRect, { x: 0.95, y: by, w: colW - 0.7, h: 0.42, rectRadius: 0.05, fill: { color: WHITE }, line: { color: "C7D6E3", width: 1 } });
+    s.addText(t, { x: 1.1, y: by, w: colW - 1.0, h: 0.42, fontFace: FONT_BODY, fontSize: 10.5, color: DARK, valign: "middle" });
+    if (i < govSteps.length - 1) {
+      s.addText("↓", { x: 0.95 + (colW - 0.7) / 2 - 0.15, y: by + 0.42, w: 0.3, h: 0.16, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 10, bold: true, color: TEAL });
+    }
+  });
+
+  // Boucle 2 — assurance SLA (boucle fermée NSSI → MDAS → BSS)
+  const x2 = 6.85;
+  s.addShape(pres.ShapeType.roundRect, { x: x2, y: py, w: colW, h: pH, rectRadius: 0.07, fill: { color: ICE }, line: { type: "none" } });
+  s.addText("BOUCLE 2 · ASSURANCE SLA — GOLD / PREMIUM", { x: x2 + 0.25, y: py + 0.14, w: colW - 0.5, h: 0.3, fontFace: FONT_BODY, fontSize: 11.5, bold: true, color: TEAL, charSpacing: 1 });
+  s.addText("fermer la boucle NSSI → MDAS → BSS", { x: x2 + 0.25, y: py + 0.42, w: colW - 0.5, h: 0.26, fontFace: FONT_BODY, fontSize: 9.5, italic: true, color: GREY });
+  const slaBoxW = colW - 1.35;
+  const slaSteps = [
+    ["MESURER", "NSSI — KPIs de la slice remontés en continu"],
+    ["ANALYSER", "MDAS — détection des écarts vs SLA promis"],
+    ["AGIR", "BSS — reporting client, pénalités, action corrective"],
+  ];
+  const slaY = [py + 0.78, py + 1.5, py + 2.22];
+  slaSteps.forEach(([head, body], i) => {
+    const by = slaY[i];
+    s.addShape(pres.ShapeType.roundRect, { x: x2 + 0.25, y: by, w: slaBoxW, h: 0.52, rectRadius: 0.05, fill: { color: WHITE }, line: { color: "C7D6E3", width: 1 } });
+    s.addText([
+      { text: head + "   ", options: { bold: true, color: DEEPBLUE, fontSize: 10.5 } },
+      { text: body, options: { color: DARK, fontSize: 10 } },
+    ], { x: x2 + 0.4, y: by, w: slaBoxW - 0.3, h: 0.52, fontFace: FONT_BODY, valign: "middle" });
+    if (i < slaSteps.length - 1) {
+      s.addText("↓", { x: x2 + 0.25 + slaBoxW / 2 - 0.15, y: by + 0.52, w: 0.3, h: 0.2, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 10, bold: true, color: TEAL });
+    }
+  });
+  // retour de boucle (côté droit) : AGIR → MESURER
+  const loopX = x2 + colW - 0.42;
+  const topY = slaY[0] + 0.26, botY = slaY[2] + 0.26;
+  s.addShape(pres.ShapeType.line, { x: x2 + 0.25 + slaBoxW, y: botY, w: loopX - (x2 + 0.25 + slaBoxW), h: 0, line: { color: DEEPBLUE, width: 1.25 } });
+  s.addShape(pres.ShapeType.line, { x: loopX, y: topY, w: 0, h: botY - topY, line: { color: DEEPBLUE, width: 1.25 } });
+  s.addShape(pres.ShapeType.line, { x: x2 + 0.25 + slaBoxW, y: topY, w: loopX - (x2 + 0.25 + slaBoxW), h: 0, line: { color: DEEPBLUE, width: 1.25 } });
+  s.addText("←", { x: x2 + 0.25 + slaBoxW - 0.05, y: topY - 0.13, w: 0.3, h: 0.26, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 12, bold: true, color: DEEPBLUE });
+  s.addText("boucle fermée", { x: loopX - 0.62, y: (topY + botY) / 2 - 0.14, w: 1.3, h: 0.28, align: "center", valign: "middle", fontFace: FONT_BODY, fontSize: 8.5, italic: true, color: DEEPBLUE, rotate: 270 });
+
+  s.addShape(pres.ShapeType.roundRect, { x: 0.6, y: 5.65, w: 12.1, h: 1.0, rectRadius: 0.06, fill: { color: DEEPBLUE }, line: { type: "none" } });
+  s.addText([
+    { text: "Objectif :  ", options: { bold: true, color: MINT } },
+    { text: "un catalogue qui évolue de façon gouvernée, et des SLA Gold/Premium mesurés et opposables — la boucle NSSI → MDAS → BSS transforme la promesse commerciale en engagement vérifié.", options: { color: WHITE } },
+  ], { x: 0.9, y: 5.65, w: 11.5, h: 1.0, fontFace: FONT_BODY, fontSize: 12.5, valign: "middle", italic: true });
+
+  footer(s);
+}
+
+/* =========================================================
+   SLIDE 17 — Chiffres clés
    ========================================================= */
 {
   const s = baseSlide(NAVY);
@@ -776,7 +853,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 17 — Placement : la décision d'architecture clé
+   SLIDE 18 — Placement : la décision d'architecture clé
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -819,7 +896,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 18 — Inventaire & idempotence
+   SLIDE 19 — Inventaire & idempotence
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -859,7 +936,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 19 — Indicateurs d'avancement (chart)
+   SLIDE 20 — Indicateurs d'avancement (chart)
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -899,7 +976,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 20 — Preuves : catalogue importé et publié
+   SLIDE 21 — Preuves : catalogue importé et publié
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -939,7 +1016,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 21 — Preuves : exécution des commandes
+   SLIDE 22 — Preuves : exécution des commandes
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -992,7 +1069,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 22 — Scénarios validés A & B
+   SLIDE 23 — Scénarios validés A & B
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -1039,7 +1116,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 23 — Limites connues
+   SLIDE 24 — Limites connues
    ========================================================= */
 {
   const s = baseSlide(WHITE);
@@ -1071,7 +1148,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 24 — Prochaines étapes / roadmap
+   SLIDE 25 — Prochaines étapes / roadmap
    ========================================================= */
 {
   const s = baseSlide(NAVY);
@@ -1101,7 +1178,7 @@ phaseSlide(
 }
 
 /* =========================================================
-   SLIDE 25 — Conclusion / Merci
+   SLIDE 26 — Conclusion / Merci
    ========================================================= */
 {
   const s = baseSlide(NAVY);
@@ -1224,7 +1301,7 @@ Chaque ligne a sa preuve concrète dans la colonne de droite — fichiers, statu
 La phase 4, c'est la couche Capability et Intent : peupler une quinzaine de capacités métier, les relier aux CFS existants et aux NST recommandés, charger les phrases d'intent dans Qdrant et construire le graphe Intent vers Capability vers CFS.
 La phase 5 branche les agents IA de découverte sur ce graphe : l'utilisateur exprime un besoin en langage naturel, le système découvre et compose le service.
 La phase 6 ferme deux boucles : la gouvernance du catalogue côté OpenSlice — sur le modèle déjà en place pour le NST Catalog, avec versioning SemVer et revue à deux architectes — et la boucle d'assurance NSSI vers MDAS vers BSS pour les SLA Gold et Premium.
-Les deux diapositives suivantes détaillent les phases 4 et 5, avec un exemple concret.`,
+Les trois diapositives suivantes détaillent les phases 4, 5 et 6, avec des exemples concrets.`,
 
   // 14 — Phase 4 en détail
   `Voici la phase 4 en détail. Retenez une image : la phase 4 construit une carte. Il n'y a pas encore d'intelligence artificielle ici — uniquement la base de connaissances sur laquelle les agents de la phase 5 raisonneront.
@@ -1243,62 +1320,69 @@ Suivons l'exemple à l'écran. Un client écrit : « je veux connecter dix mille
 Un garde-fou essentiel : les agents raisonnent uniquement sur la carte de la phase 4. Ils ne peuvent proposer que des services réels du catalogue — pas de service halluciné.
 Au final, la phase 5 change le point d'entrée du système : d'un humain qui parcourt trente services, on passe à une intention en langage naturel.`,
 
-  // 16 — Chiffres clés
+  // 16 — Phase 6 en détail
+  `La phase 6 ferme les deux dernières boucles — c'est elle qui transforme un lab démontrable en service exploitable.
+Première boucle, à gauche : la gouvernance du catalogue. La bonne nouvelle, c'est que le modèle existe déjà : le NST Catalog est gouverné avec un versioning SemVer, une revue à deux architectes et un audit Git complet. La phase 6 reproduit ce modèle côté OpenSlice : toute évolution du catalogue suit le même chemin — proposition dans Git, revue à deux architectes, montée de version, publication. Le catalogue reste la source de vérité, mais une source gouvernée : on sait qui a changé quoi, quand, et pourquoi.
+Deuxième boucle, à droite : l'assurance SLA, pour les tiers Gold et Premium. Trois temps. Mesurer : les KPIs de la slice remontent en continu au niveau NSSI. Analyser : le MDAS détecte les écarts par rapport au SLA promis. Agir : le BSS produit le reporting client, applique les pénalités le cas échéant, et déclenche l'action corrective sur la slice. Et la boucle se referme : l'action corrective modifie la slice, dont les KPIs sont à nouveau mesurés.
+C'est ce qui donne son sens commercial aux tiers dont on parle depuis le début : vendre du Gold n'a de valeur que si l'on peut prouver au client que le SLA est tenu — ou le compenser quand il ne l'est pas.
+Avec cette phase, la promesse du catalogue devient un engagement vérifié de bout en bout.`,
+
+  // 17 — Chiffres clés
   `Quelques chiffres pour fixer les ordres de grandeur.
 Trente CFS commandables. Cent cinquante RFS — cinq domaines pour chacun des trente services. Six régions françaises couvertes. Dix-huit gateways de capacité pré-provisionnée.
 La marketplace « France 5G Slices » est organisée par verticaux métier : industrie, IoT, santé, XR, V2X, sécurité.
 Un point d'honnêteté sur la ligne du bas : l'import live validé le 23 juillet portait sur deux CFS et dix RFS — les pilotes. L'extension aux trente CFS complets passe par le même pipeline, c'est une question d'exécution, pas de conception.`,
 
-  // 17 — Placement
+  // 18 — Placement
   `Voici les deux branches de placement, côte à côte — c'est la slide la plus importante pour comprendre la valeur du moteur.
 À gauche, shared_pool : la commande IoT Basic. Aucun nouveau Core, aucun nouveau MySQL. Elle réutilise le pool 5gcore existant et attache une slice logique OSM. Et elle est idempotente : une deuxième commande identique réutilise l'existant. Validé en UI et en CLI le 3 août.
 À droite, dedicated_cn : la commande Edge AI Gold. Là, un Core dédié se justifie — isolation métier. Le pattern est complet : core plus edge plus cloud, avec alignement sur la gateway GPU de Saclay. Également idempotent, également validé le 3 août.
 Deux besoins différents, deux placements différents, un seul moteur de décision.`,
 
-  // 18 — Inventaire & idempotence
+  // 19 — Inventaire & idempotence
   `Cette slide répond à la question « est-ce robuste ? ».
 Le tableau montre le comportement de chaque domaine quand la capacité existe déjà : le Core dédié saute le ns-create ; le MEC ne détruit-recrée pas ; le cloud AWS rafraîchit le paramètre SSM et signale qu'il réutilise le binding existant ; le slice-instance IoT saute purge, onboarding et création ; et le ledger de capacité ne double-compte pas.
 Autrement dit : on peut rejouer n'importe quelle démo sans casser l'état du lab.
 À droite, l'inventaire : dix-huit gateways synchronisées depuis le catalogue, déclinées en pools RAN, sites Edge, segments Transport et backends Cloud.
 Avec la transparence habituelle : l'Edge est simulé par des namespaces sur un cluster unique, pas dix-huit VIM distincts.`,
 
-  // 19 — Indicateurs
+  // 20 — Indicateurs
   `Une lecture synthétique de la maturité par domaine.
 Les six premiers domaines — architecture, catalogue, placement, inventaire, connecteur, et le POC cloud AWS — sont entre 70 et 90 pour cent : c'est le socle, il est mature.
 Les deux derniers — Intent/Capability et assurance/gouvernance — sont à 15 et 10 pour cent : ce sont les phases 4 à 6, qui démarrent.
 Ces pourcentages sont une auto-évaluation d'équipe, pas une mesure contractuelle — mais ils disent l'essentiel : le socle est posé, et la prochaine étape de valeur est l'intelligence du catalogue.`,
 
-  // 20 — Preuves : catalogue
+  // 21 — Preuves : catalogue
   `Passons aux preuves. Première preuve : le catalogue est réellement importé et publié dans OpenSlice.
 Carte A : l'import TMF633. Les trente CFS et cent cinquante RFS sont générés puis importés via l'API ServiceSpecification, avec les relations isRealizedBy remappées sur les UUID réels. Les objets sont conformes au modèle TMF633.
 Carte B : la structuration marketplace. Le catalogue est organisé par verticaux métier, et les ServiceCharacteristics — deploymentPattern, placementMode, mandatoryDomains, recommendedNst — sont visibles côté client et consommées par le connecteur runtime.
 Les emplacements de capture d'écran seront remplacés par les vues réelles de l'instance OpenSlice du lab.`,
 
-  // 21 — Preuves : exécution
+  // 22 — Preuves : exécution
   `Deuxième preuve : toute commande du catalogue peut être exécutée, par API ou par l'interface.
 Deux chemins d'entrée : l'API TMF641 ServiceOrder pour les commandes automatisées, et la marketplace OpenSlice pour une commande manuelle en UI.
 Les deux convergent vers le même moteur : le poller détecte la commande, la passe à order_slice, qui résout le placement, exécute, et marque la commande COMPLETED dans OpenSlice.
 À droite, l'action OSM concrète : décision de placement plus profil NST, traduits en ns-create ou en attachement de slice.
 Un chemin d'exécution unique, quel que soit le canal d'entrée — c'est ce qui garantit la cohérence.`,
 
-  // 22 — Scénarios A & B
+  // 23 — Scénarios A & B
   `Et la preuve de bout en bout : deux scénarios complets, validés le 3 août.
 Scénario A — Edge AI Inference en Gold : placement dedicated_cn, pattern core plus edge plus cloud, cinq domaines mobilisés, validé en UI via le poller et en script en mode live, avec idempotence sur Core, MEC et Cloud.
 Scénario B — Massive IoT en Basic : placement shared_pool, core-only avec déploiement de slice, sur le pool partagé, commande COMPLETED en UI et deux passages CLI en réutilisation.
 Point important pour vous : tout est rejouable. Le tutoriel de démo propose trois parcours — quinze minutes en dry-run, trente-cinq minutes en live, cinquante minutes avec l'UI et le poller pour un comité complet. Vous pouvez donc voir tourner tout ce que je viens de dire.`,
 
-  // 23 — Limites
+  // 24 — Limites
   `Avant la conclusion, les limites connues — nous préférons les annoncer plutôt que les laisser découvrir.
 L'Edge est simulé : des namespaces sur un cluster unique. Le cloud AWS est une preuve de binding STS/SSM, pas un déploiement applicatif EKS. L'injection Day-2 du S-NSSAI dans le Core partagé n'est pas entièrement automatisée. Le ledger de capacité est clé par CFS et tier — l'évolution naturelle est de passer à l'identifiant de ServiceOrder. Le placement hybrid est formalisé dans les règles mais pas encore déployé comme mode principal. Et les phases 4 à 6 restent à construire.
 Aucune de ces limites n'est structurelle : ce sont des étapes de la roadmap, pas des impasses.`,
 
-  // 24 — Prochaines étapes
+  // 25 — Prochaines étapes
   `D'où les prochaines étapes, en deux horizons.
 Court terme, le durcissement du lab : ledger de capacité par identifiant de ServiceOrder, automatisation du Day-2 S-NSSAI sur le pool partagé, et sécurisation des credentials AWS — plus d'export en clair.
 Moyen terme, la roadmap architecture : la phase 4 — Capability et Intent sur Qdrant et le graphe —, la phase 5 — les agents IA de découverte —, la phase 6 — gouvernance du catalogue et boucle d'assurance NSSI vers MDAS vers BSS —, et le mode hybrid en runtime, avec UPF et Edge dédiés sur un contrôle partagé.
 Le critère de succès de la prochaine échéance : une intention en langage naturel qui aboutit à une commande placée et exécutée.`,
 
-  // 25 — Conclusion
+  // 26 — Conclusion
   `En synthèse : le lab SLaaS V3 a franchi le seuil « architecture démontrable ».
 La problématique opérateur est clarifiée — le tier n'est pas l'isolation. La chaîne complète — CFS, OpenSlice, placement, inventaire, OSM — est prouvée. Les deux branches de placement sont validées, en UI comme en script. Et l'idempotence est démontrée sur tous les domaines.
 La suite logique : monter les couches d'intelligence — Intent, Capability, Agents — et fermer la boucle d'assurance SLA.
